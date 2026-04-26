@@ -1,0 +1,16 @@
+# data
+data/*.xls
+data/*.xlsx
+data/*.csv
+
+# os
+.DS_Store
+Thumbs.db
+
+# editor
+.vscode/
+.idea/
+
+# Power BI temp
+*.pbix.lock
+~$*.pbix

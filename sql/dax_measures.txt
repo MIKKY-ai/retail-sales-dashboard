@@ -1,0 +1,89 @@
+DAX MEASURES — Superstore Dashboard
+====================================
+
+These are all the measures I built in the Power BI model.
+Mostly grouped by topic.
+
+---
+
+-- KPI cards --
+
+Total Sales =
+SUM(Orders[Sales])
+
+Total Profit =
+SUM(Orders[Profit])
+
+Total Orders =
+DISTINCTCOUNT(Orders[Order ID])
+
+Profit Margin % =
+DIVIDE([Total Profit], [Total Sales], 0)
+
+Avg Order Value =
+DIVIDE([Total Sales], [Total Orders])
+
+---
+
+-- Time intelligence --
+
+Sales LY =
+CALCULATE([Total Sales], SAMEPERIODLASTYEAR('Date'[Date]))
+
+Sales YoY % =
+DIVIDE([Total Sales] - [Sales LY], [Sales LY])
+
+Sales YTD =
+TOTALYTD([Total Sales], 'Date'[Date])
+
+Profit YTD =
+TOTALYTD([Total Profit], 'Date'[Date])
+
+Sales 3M Rolling =
+CALCULATE(
+    [Total Sales],
+    DATESINPERIOD('Date'[Date], MAX('Date'[Date]), -3, MONTH)
+)
+
+---
+
+-- Ranking / TopN --
+
+Top 10 Products =
+TOPN(10, VALUES(Products[Product Name]), [Total Sales], DESC)
+
+Product Rank =
+RANKX(ALL(Products[Product Name]), [Total Sales], , DESC)
+
+---
+
+-- Customer-level --
+
+Customers =
+DISTINCTCOUNT(Orders[Customer ID])
+
+New Customers =
+VAR CurrentPeriodCustomers = VALUES(Orders[Customer ID])
+VAR PriorCustomers =
+    CALCULATETABLE(
+        VALUES(Orders[Customer ID]),
+        FILTER(ALL('Date'), 'Date'[Date] < MIN('Date'[Date]))
+    )
+RETURN
+    COUNTROWS(EXCEPT(CurrentPeriodCustomers, PriorCustomers))
+
+---
+
+-- Margin flags (used for conditional formatting) --
+
+Loss Indicator =
+IF([Total Profit] < 0, 1, 0)
+
+Margin Status =
+SWITCH(
+    TRUE(),
+    [Profit Margin %] < 0,    "Loss",
+    [Profit Margin %] < 0.05, "Marginal",
+    [Profit Margin %] < 0.15, "Healthy",
+                              "Strong"
+)
